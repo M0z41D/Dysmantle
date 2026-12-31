@@ -34,7 +34,8 @@
 <script>
 (()=> {
 const $=id=>document.getElementById(id);let original=null,container=null,xmlDoc=null,xmlText='',selected=null,filename='profile.save',format='container';
-const dec=new TextDecoder('iso-8859-1'),enc=new TextEncoder();\nfunction latin1(s){const b=new Uint8Array(s.length);for(let i=0;i<s.length;i++){const n=s.charCodeAt(i);if(n>255)throw Error('XML berisi karakter di luar ISO-8859-1. Ubah teks tersebut menjadi entitas XML sebelum ekspor.');b[i]=n}return b}
+const dec=new TextDecoder('iso-8859-1'),enc=new TextEncoder();
+function latin1(s){const b=new Uint8Array(s.length);for(let i=0;i<s.length;i++){const n=s.charCodeAt(i);if(n>255)throw Error('XML berisi karakter di luar ISO-8859-1. Ubah teks tersebut menjadi entitas XML sebelum ekspor.');b[i]=n}return b}
 function u32(b,o){return new DataView(b.buffer,b.byteOffset,b.byteLength).getUint32(o,true)}
 function put32(b,o,n){new DataView(b.buffer,b.byteOffset,b.byteLength).setUint32(o,n,true)}
 function parseSave(bytes){
