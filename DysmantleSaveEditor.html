@@ -51,7 +51,7 @@ function parseSave(bytes){
 }
 function find(h,n,start){outer:for(let i=start;i<=h.length-n.length;i++){for(let j=0;j<n.length;j++)if(h[i+j]!==n[j])continue outer;return i}return -1}
 function parseXml(text){const d=new DOMParser().parseFromString(text,'application/xml');if(d.querySelector('parsererror'))throw Error('XML tidak valid: '+d.querySelector('parsererror').textContent);if(!d.documentElement||d.documentElement.tagName!=='root')throw Error('Root XML tidak dikenali.');return d}
-function arrays(){return [...xmlDoc.querySelectorAll(':scope > root > array')]}
+function arrays(){return [...xmlDoc.documentElement.querySelectorAll(':scope > array')] }
 function nodes(a){return [...a.querySelectorAll(':scope > node')]}
 function val(n){return n.hasAttribute('value')?n.getAttribute('value'):[...n.attributes].filter(a=>a.name!=='id').map(a=>a.name+'='+a.value).join(' · ')||'(node/container)'}
 function showStatus(t,kind=''){ $('status').className='notice '+kind;$('status').textContent=t}
