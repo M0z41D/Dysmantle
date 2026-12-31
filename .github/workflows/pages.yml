@@ -18,16 +18,39 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-        with:
-          ref: main
+      - name: Prepare website directory
+        run: mkdir -p dist
+
+      - name: Download website files through GitHub API
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPOSITORY: ${{ github.repository }}
+        run: |
+          python - <<'PY'
+          import os, json, base64, urllib.request
+          repo = os.environ["GH_REPOSITORY"]
+          token = os.environ["GH_TOKEN"]
+          headers = {"Authorization": "Bearer " + token, "Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28"}
+          for path in ("index.html", "DysmantleSaveEditor.html"):
+              req = urllib.request.Request(f"https://api.github.com/repos/{repo}/contents/{path}?ref=main", headers=headers)
+              with urllib.request.urlopen(req) as response:
+                  item = json.load(response)
+              if item.get("type") != "file" or "content" not in item:
+                  raise RuntimeError(f"File tidak ditemukan atau bukan file: {path}")
+              data = base64.b64decode(item["content"])
+              with open(os.path.join("dist", path), "wb") as output:
+                  output.write(data)
+              print(f"Downloaded {path}: {len(data)} bytes")
+          PY
+
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
+
       - name: Upload website
         uses: actions/upload-pages-artifact@v3
         with:
-          path: .
+          path: dist
+
   deploy:
     environment:
       name: github-pages
