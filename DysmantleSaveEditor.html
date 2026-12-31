@@ -75,11 +75,12 @@ body.ready #editorMain{cursor:auto}
     <label class="filebtn" for="file">Pilih File Save</label>
     <p class="hint">FORMAT DIDUKUNG: PROFILE.SAVE · PROFILE.XML</p>
   </section>
+  <input id="file" type="file" accept=".save,.xml,.bin,application/octet-stream">
 </div>
 <header id="editorHeader"><h1>DYSMANTLE Save Editor</h1><p>Editor lokal untuk save DYSMANTLE — data tidak diunggah ke server.</p></header>
 <main id="editorMain" class="wrap">
 <div class="toolbar">
-<label class="filebtn">Buka profile.save / profile.xml<input id="file" type="file" accept=".save,.xml,.bin,application/octet-stream"></label>
+<label class="filebtn" for="file">Buka file lain</label>
 <button id="export" class="primary" disabled>Ekspor profile.save</button>
 <button id="backup" disabled>Unduh backup asli</button>
 <button id="rawBtn" disabled>Advanced XML</button>
