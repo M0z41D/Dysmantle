@@ -55,7 +55,7 @@ body.ready #editorHeader,body.ready #editorMain{display:block}
 body.ready #editorMain{cursor:auto}
 .landing{width:min(100%,560px);max-height:100%;text-align:center;padding:clamp(18px,5vh,42px) clamp(18px,5vw,28px);border:1px solid #24506c;border-radius:24px;background:linear-gradient(145deg,rgba(13,31,52,.94),rgba(7,17,32,.96));box-shadow:0 0 0 1px #37e6ff0b,0 25px 90px #0008,0 0 55px #1bc9e91c;position:relative;overflow:hidden}
 .landing:before{content:"";position:absolute;inset:0 15% auto;height:1px;background:linear-gradient(90deg,transparent,var(--accent),transparent);box-shadow:0 0 18px var(--accent)}
-.brandmark{width:clamp(48px,9vh,66px);height:clamp(48px,9vh,66px);margin:0 auto clamp(12px,3vh,22px);border:1px solid #3dddf0;border-radius:19px;display:grid;place-items:center;color:var(--accent);font-size:28px;font-weight:900;letter-spacing:-.08em;box-shadow:0 0 30px #37e6ff28,inset 0 0 20px #37e6ff12;transform:rotate(-4deg)}
+.brandmark{width:clamp(58px,10vh,76px);height:clamp(58px,10vh,76px);margin:0 auto clamp(12px,3vh,22px);border:1px solid #3dddf0;border-radius:19px;display:grid;place-items:center;color:var(--accent);box-shadow:0 0 30px #37e6ff28,inset 0 0 20px #37e6ff12}\n.brandmark svg{display:block;width:82%;height:82%;overflow:visible;filter:drop-shadow(0 0 5px #37e6ff75)}
 .eyebrow{font-size:11px;letter-spacing:.28em;color:var(--accent);font-weight:800;text-transform:uppercase;margin:0 0 12px}
 .landing h1{font-size:clamp(26px,7vw,40px);line-height:1.1;margin:0 0 14px;letter-spacing:.06em}
 .landing p{color:#9cb6cf;line-height:1.55;margin:0 auto clamp(14px,3vh,24px);max-width:410px}
@@ -68,7 +68,26 @@ body.ready #editorMain{cursor:auto}
 <body class="waiting">
 <div id="emptyScreen" aria-label="DYSMANTLE Save Editor">
   <section class="landing">
-    <div class="brandmark">D</div>
+    <div class="brandmark" role="img" aria-label="Emblem naga DYSMANTLE">
+      <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <defs>
+          <linearGradient id="dragonGlow" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#37e6ff"/>
+            <stop offset="1" stop-color="#9b72ff"/>
+          </linearGradient>
+        </defs>
+        <g fill="none" stroke="url(#dragonGlow)" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M18 77 C12 67 15 55 25 49 C34 43 42 45 49 49 C56 42 65 36 78 37 L70 45 L91 50 L76 57 L86 67 L66 64 C58 75 44 80 31 76 C25 74 21 76 18 84"/>
+          <path d="M27 48 L14 31 L36 37 L43 19 L51 42"/>
+          <path d="M48 49 C43 58 45 68 55 72 C65 76 76 72 80 65"/>
+          <path d="M29 77 C35 87 48 91 61 86 C71 82 77 76 80 68"/>
+          <path d="M19 58 L8 55 L17 69"/>
+        </g>
+        <path d="M66 48 L73 50 L67 53 Z" fill="#37e6ff"/>
+        <circle cx="63" cy="44" r="2.7" fill="#e8faff"/>
+        <path d="M76 58 L88 60 L79 64" fill="none" stroke="#9b72ff" stroke-width="2.8" stroke-linecap="round"/>
+      </svg>
+    </div>
     <div class="eyebrow">Offline Save Utility</div>
     <h1>DYSMANTLE<br>Save Editor</h1>
     <p>Muat file save milikmu untuk membuka konsol editor. Semua proses dilakukan langsung di browser dan file tidak dikirim ke server.</p>
