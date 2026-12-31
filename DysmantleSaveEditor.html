@@ -1,138 +1,73 @@
-<html>
-	<head>
-		<script src="https://unpkg.com/pako@2.0.4/dist/pako.min.js"></script>
-		<script src="https://unpkg.com/vue@3.2.29/dist/vue.global.js"></script>
-	</head>
-	<style>
-		input[type="text"], td {
-			font-family: monospace;
-		}
-		tr:nth-child(even) {background: #eee}
-		tr:nth-child(odd) {background: #FFF}
-	</style>
-	<body>
-		<div id="app">
-			<pre>
-profile.xml location Windows: C:\Users\<b>YOUR_USERNAME</b>\AppData\Roaming\10tons\DYSMANTLE\save\0
-profile.xml location mac: /Users/<b>YOUR_USERNAME</b>/Library/Application Support/10tons/DYSMANTLE/save/0
-			</pre>
-			<input v-if="!xml" type="file" @change="loadFile($event)">
-			<button v-else @click="saveFile">save</button>
-			<br>
-			<table>
-				<template v-for="(section, sectionName) in profile">
-					<template v-for="(node, nodeName) in section">
-						<tr v-if="typeof node === 'string'">
-							<td>{{ sectionName }} > {{ nodeName }}</td>
-							<td><input type="text" v-model="section[nodeName]"></td>
-						</tr>
-						<tr v-else v-for="(attr, attrName) in node">
-							<td>{{ sectionName }} > {{ nodeName }} > {{ attrName }}</td>
-							<td><input type="text" v-model="node[attrName]"></td>
-						</tr>
-					</template>
-				</template>
-			</table>
-		</div>
-	</body>
-	<script>
-		const saveEditor = {
-			data() {
-				return {
-					xml: '',
-					profileDocument: {},
-					profile: {},
-					dom: new DOMParser(),
-				}
-			},
-			methods: {
-				loadFile(ev) {
-					let reader = new FileReader();
-					reader.onload = () => {
-						let zXML = new Uint8Array(reader.result.slice(12));
-						let tDecoder = new TextDecoder();
-						let xml = tDecoder.decode(pako.inflate(zXML));
-						this.xml = xml;
-						this.profileDocument = this.dom.parseFromString(xml, 'application/xml');
-						this.profile = this.parseProfile(this.profileDocument);
-						//console.log(xml);
-					};
-
-					reader.readAsArrayBuffer(ev.target.files[0]);
-				},
-				parseProfile(doc) {
-					let profile = {};
-					doc.querySelectorAll('root > array').forEach(array => {
-						let section = profile[array.id] = {};
-						array.querySelectorAll('node').forEach(node => {
-							// console.log(array.id, node.id, node.attributes);
-							if(node.hasAttribute('value')) {
-								section[node.id] = node.getAttribute('value');
-							} else {
-								section[node.id] = {};
-								[].forEach.call(node.attributes, attr => {
-									if(attr.name === 'id') return;
-									section[node.id][attr.name] = attr.value;
-								})
-							}
-						});
-					});
-
-					return profile;
-				},
-				serializeProfile(profile) {
-					var doc = this.dom.parseFromString('<?xml version="1.0" encoding="iso-8859-1"?><root/>', 'application/xml');
-					var rootEl = doc.querySelector('root');
-					Object.keys(profile).forEach(sectionName => {
-						let section = this.profile[sectionName];
-						let sectionEl = doc.createElement('array');
-						sectionEl.setAttribute('id', sectionName);
-						Object.keys(section).forEach(nodeName => {
-							let node = section[nodeName];
-							let nodeEl = doc.createElement('node');
-							nodeEl.setAttribute('id', nodeName);
-							if(typeof node === 'string') {
-								nodeEl.setAttribute('value', node)
-							}
-							else {
-								Object.keys(node).forEach(attrName => {
-									let attrValue = node[attrName];
-									nodeEl.setAttribute(attrName, attrValue)
-								});
-							}
-							sectionEl.appendChild(nodeEl);
-						});
-						rootEl.appendChild(sectionEl);
-					});
-
-					const serializer = new XMLSerializer();
-					return serializer.serializeToString(doc);
-				},
-				saveFile() {
-					let xml = this.serializeProfile(this.profile);
-					console.log(xml);
-					let ui8xml = new TextEncoder().encode(xml);
-					let zXML = pako.deflate(ui8xml);
-
-					let result = new Uint8Array(zXML.length + 12);
-					const view = new DataView(result.buffer);
-					// 10 tons magic number
-					view.setUint32(0, 1668558897, true);
-					// decompressed size
-					view.setUint32(4, ui8xml.length, true);
-					// compressed size
-					view.setUint32(8, zXML.length, true);
-					result.set(zXML, 12);
-					let downloadLinkEl = document.createElement('a');
-					let blobURL = URL.createObjectURL(new Blob([result.buffer], {type: 'application/octet-stream'}));
-					downloadLinkEl.setAttribute('href', blobURL);
-					downloadLinkEl.setAttribute('download', 'profile.xml');
-					downloadLinkEl.click();
-					URL.revokeObjectURL(blobURL);
-				}
-			}
-		};
-
-		Vue.createApp(saveEditor).mount('#app');
-	</script>
-</html>
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DYSMANTLE Save Editor</title>
+<script src="https://cdn.jsdelivr.net/npm/pako@2.1.0/dist/pako.min.js"></script>
+<style>
+:root{color-scheme:dark;--bg:#10151d;--panel:#192331;--line:#2b3a4d;--muted:#9aabc0;--accent:#69c3a5;--text:#edf4fb}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px system-ui, sans-serif}header{padding:22px max(18px,calc((100vw - 1100px)/2));background:#151e2a;border-bottom:1px solid var(--line)}h1{margin:0 0 5px;font-size:23px}header p,.muted{color:var(--muted);margin:0}.wrap{max-width:1100px;margin:auto;padding:18px}.toolbar,.stats,.layout{display:grid;gap:12px}.toolbar{grid-template-columns:repeat(auto-fit,minmax(180px,1fr));margin-bottom:14px}.stats{grid-template-columns:repeat(auto-fit,minmax(130px,1fr));margin:14px 0}.layout{grid-template-columns:230px minmax(0,1fr)}.panel,.stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}.stat strong{display:block;font-size:22px}.stat span{color:var(--muted);font-size:12px}button,.filebtn{border:1px solid var(--line);border-radius:8px;padding:10px 13px;background:#243448;color:var(--text);cursor:pointer;font-weight:600}button.primary{background:#236d59;border-color:#368d75}button:disabled{opacity:.4;cursor:not-allowed}input,select,textarea{width:100%;background:#0f1722;color:var(--text);border:1px solid var(--line);border-radius:7px;padding:9px;font:inherit}input[type=file]{display:none}label{display:block;color:var(--muted);font-size:12px;margin:9px 0 5px}.nav{display:flex;flex-direction:column;gap:5px;max-height:70vh;overflow:auto}.nav button{text-align:left;background:transparent;border-color:transparent}.nav button.active,.nav button:hover{background:#26394c;border-color:#3a536d}.contenthead{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}.tablewrap{overflow:auto;margin-top:12px}table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--muted);font-weight:600;position:sticky;top:0;background:var(--panel)}td input{min-width:140px}.path{font-family:ui-monospace,monospace;overflow-wrap:anywhere}.notice{padding:11px;border:1px solid #806c37;background:#3a321c;border-radius:8px;color:#f5dfa0;margin:12px 0}.ok{border-color:#286c57;background:#17372e;color:#b9f3df}.danger{border-color:#7b4545;background:#3c2428;color:#ffc5c5}.hidden{display:none}.row{display:flex;gap:8px;flex-wrap:wrap}.raw{min-height:260px;font:12px ui-monospace,monospace}.small{font-size:12px;color:var(--muted)}@media(max-width:700px){.layout{grid-template-columns:1fr}.nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-height:220px}.wrap{padding:12px}}
+</style>
+</head>
+<body>
+<header><h1>DYSMANTLE Save Editor</h1><p>Editor lokal untuk save DYSMANTLE — data tidak diunggah ke server.</p></header>
+<main class="wrap">
+<div class="toolbar">
+<label class="filebtn">Buka profile.save / profile.xml<input id="file" type="file" accept=".save,.xml,.bin,application/octet-stream"></label>
+<button id="export" class="primary" disabled>Ekspor profile.save</button>
+<button id="backup" disabled>Unduh backup asli</button>
+<button id="rawBtn" disabled>Advanced XML</button>
+</div>
+<div id="status" class="notice">Pilih file save untuk mulai. File asli tidak akan ditimpa.</div>
+<div id="stats" class="stats"></div>
+<div class="layout">
+<aside class="panel"><b>Bagian save</b><p class="small">Semua array XML terdeteksi ditampilkan di sini.</p><div id="nav" class="nav"></div></aside>
+<section class="panel">
+<div class="contenthead"><div><b id="sectionTitle">Editor</b><div id="sectionMeta" class="small">Belum ada file</div></div><input id="search" placeholder="Cari node, ID, nilai..." style="max-width:260px" disabled></div>
+<div id="fields" class="tablewrap"></div>
+<div id="rawPanel" class="hidden"><p class="small">Edit XML lengkap. Struktur yang tidak dikenal tetap dipertahankan selama tidak dihapus dari XML.</p><textarea id="raw" class="raw" spellcheck="false"></textarea><div class="row"><button id="applyRaw" class="primary">Terapkan XML</button><button id="cancelRaw">Batal</button></div></div>
+</section>
+</div>
+<p class="small" style="margin-top:16px">Penting: editor mempertahankan segmen binary container yang tidak diubah. Field XML dapat diedit; tidak semua perubahan game-side telah divalidasi. Buat backup dan uji pada salinan save.</p>
+</main>
+<script>
+(()=> {
+const $=id=>document.getElementById(id);let original=null,container=null,xmlDoc=null,xmlText='',selected=null,filename='profile.save',format='container';
+const dec=new TextDecoder('iso-8859-1'),enc=new TextEncoder();
+function u32(b,o){return new DataView(b.buffer,b.byteOffset,b.byteLength).getUint32(o,true)}
+function put32(b,o,n){new DataView(b.buffer,b.byteOffset,b.byteLength).setUint32(o,n,true)}
+function parseSave(bytes){
+ if(bytes.length<12||String.fromCharCode(...bytes.slice(0,4))!=='10tc')throw Error('Header 10tc tidak ditemukan. File bukan profile.save yang didukung.');
+ const expected=u32(bytes,4),packed=u32(bytes,8);if(packed!==bytes.length-12)throw Error('Ukuran compressed pada header tidak cocok.');
+ const raw=pako.inflate(bytes.slice(12));if(expected&&expected!==raw.length)throw Error('Ukuran hasil dekompresi tidak cocok.');
+ const marker=enc.encode('SEGMENT\0'),idx=find(raw,marker,0);if(idx<0)throw Error('SEGMENT XML tidak ditemukan.');
+ const total=u32(raw,idx+8),nameEnd=raw.indexOf(0,idx+12);if(nameEnd<0)throw Error('Nama segmen rusak.');
+ const name=dec.decode(raw.slice(idx+12,nameEnd));const payloadLen=u32(raw,nameEnd+1),payloadStart=nameEnd+5;
+ if(name!=='xml')throw Error('Segmen pertama bukan XML: '+name);
+ const payload=raw.slice(payloadStart,payloadStart+payloadLen);const text=dec.decode(payload);
+ if(!text.includes('<root'))throw Error('Konten segmen XML tidak valid.');
+ return {raw,idx,total,nameEnd,payloadStart,payloadLen,text};
+}
+function find(h,n,start){outer:for(let i=start;i<=h.length-n.length;i++){for(let j=0;j<n.length;j++)if(h[i+j]!==n[j])continue outer;return i}return -1}
+function parseXml(text){const d=new DOMParser().parseFromString(text,'application/xml');if(d.querySelector('parsererror'))throw Error('XML tidak valid: '+d.querySelector('parsererror').textContent);if(!d.documentElement||d.documentElement.tagName!=='root')throw Error('Root XML tidak dikenali.');return d}
+function arrays(){return [...xmlDoc.querySelectorAll(':scope > root > array')]}
+function nodes(a){return [...a.querySelectorAll(':scope > node')]}
+function val(n){return n.hasAttribute('value')?n.getAttribute('value'):[...n.attributes].filter(a=>a.name!=='id').map(a=>a.name+'='+a.value).join(' · ')||'(node/container)'}
+function showStatus(t,kind=''){ $('status').className='notice '+kind;$('status').textContent=t}
+function renderStats(){const a=arrays(),ns=a.reduce((s,x)=>s+nodes(x).length,0);$('stats').innerHTML=[['XML sections',a.length],['XML nodes',ns],['XML size',xmlText.length.toLocaleString('id-ID')+' chars'],['Binary data','Dipertahankan']].map(x=>'<div class="stat"><strong>'+x[1]+'</strong><span>'+x[0]+'</span></div>').join('')}
+function renderNav(){ $('nav').innerHTML=arrays().map((a,i)=>'<button data-i="'+i+'" class="'+(selected===a.getAttribute('id')?'active':'')+'">'+esc(a.getAttribute('id'))+' <span class="small">('+nodes(a).length+')</span></button>').join('');$('nav').querySelectorAll('button').forEach(b=>b.onclick=()=>{selected=arrays()[+b.dataset.i].getAttribute('id');renderNav();renderFields()})}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function renderFields(){const a=arrays().find(x=>x.getAttribute('id')===selected);if(!a)return;$('sectionTitle').textContent=selected;$('sectionMeta').textContent=nodes(a).length+' top-level nodes';const q=$('search').value.toLowerCase();let rows=[];nodes(a).forEach((n,i)=>{const id=n.getAttribute('id')||'(no id)',attrs=[...n.attributes].filter(x=>x.name!=='id');if(!attrs.length)rows.push({n,id,attr:'(node)',value:'',i});else attrs.forEach(at=>rows.push({n,id,attr:at.name,value:at.value,i}))});rows=rows.filter(r=>(r.id+' '+r.attr+' '+r.value).toLowerCase().includes(q));$('fields').innerHTML='<table><thead><tr><th>Node ID</th><th>Field</th><th>Value</th></tr></thead><tbody>'+rows.map((r,k)=>'<tr><td class="path">'+esc(r.id)+'</td><td>'+esc(r.attr)+'</td><td>'+(r.attr==='(node)'?'<span class="small">Node tanpa atribut yang dapat diedit</span>':'<input data-row="'+k+'" value="'+esc(r.value)+'">')+'</td></tr>').join('')+'</tbody></table><p class="small">'+rows.length+' field cocok. Untuk struktur bertingkat atau pengeditan massal gunakan Advanced XML.</p>';const inputs=$('fields').querySelectorAll('input');inputs.forEach((inp,k)=>inp.onchange=()=>{const r=rows[+inp.dataset.row];r.n.setAttribute(r.attr,inp.value);xmlText=new XMLSerializer().serializeToString(xmlDoc);showStatus('Perubahan XML tersimpan di memori browser. Ekspor untuk membuat file baru.','ok')})}
+function load(bytes,name){original=bytes;filename=name;format='container';container=parseSave(bytes);xmlText=container.text;xmlDoc=parseXml(xmlText);selected=arrays()[0]?.getAttribute('id')||null;$('export').disabled=false;$('backup').disabled=false;$('rawBtn').disabled=false;$('search').disabled=false;renderStats();renderNav();renderFields();showStatus('Berhasil membaca save. Segmen XML dapat diedit; segmen binary asli dipertahankan tanpa perubahan.','ok')}
+$('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{load(new Uint8Array(await f.arrayBuffer()),f.name)}catch(err){showStatus(err.message,'danger');original=null;$('export').disabled=true}};
+$('search').oninput=renderFields;
+$('backup').onclick=()=>download(original,filename+'.backup');
+function download(bytes,name){const url=URL.createObjectURL(new Blob([bytes],{type:'application/octet-stream'}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+$('export').onclick=()=>{try{const text=new XMLSerializer().serializeToString(xmlDoc);const payload=enc.encode(text);const old=container.raw;const before=old.slice(0,container.payloadStart),after=old.slice(container.payloadStart+container.payloadLen);const raw=new Uint8Array(before.length+payload.length+after.length);raw.set(before);raw.set(payload,before.length);raw.set(after,before.length+payload.length);const segOffset=container.idx;put32(raw,segOffset+8,4+payload.length);put32(raw,container.nameEnd+1,payload.length);const compressed=pako.deflate(raw);const out=new Uint8Array(12+compressed.length);out.set([0x31,0x30,0x74,0x63]);put32(out,4,raw.length);put32(out,8,compressed.length);out.set(compressed,12);download(out,'profile.save');showStatus('Ekspor selesai. Binary container dipertahankan; XML diperbarui. Uji file hasil ekspor pada salinan save.','ok')}catch(err){showStatus('Gagal ekspor: '+err.message,'danger')}};
+$('rawBtn').onclick=()=>{$('rawPanel').classList.remove('hidden');$('fields').classList.add('hidden');$('raw').value=new XMLSerializer().serializeToString(xmlDoc)};
+$('cancelRaw').onclick=()=>{$('rawPanel').classList.add('hidden');$('fields').classList.remove('hidden')};
+$('applyRaw').onclick=()=>{try{const d=parseXml($('raw').value);xmlDoc=d;xmlText=$('raw').value;selected=arrays()[0]?.getAttribute('id')||null;renderStats();renderNav();renderFields();$('rawPanel').classList.add('hidden');$('fields').classList.remove('hidden');showStatus('XML berhasil diterapkan. Segmen binary tetap tidak disentuh.','ok')}catch(e){showStatus(e.message,'danger')}};
+})();
+</script>
+</body></html>
